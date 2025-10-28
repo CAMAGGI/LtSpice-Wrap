@@ -547,7 +547,7 @@ if __name__ == "__main__":
         std_dio_lib_path=std_dio,
         uoa1_lib_path=uoa_lib,
         connections=connections,
-        t_stop=0.5, t_start_save=0.03, t_max=1e-5,
+        t_stop=0.5, t_start_save=0.05, t_max=1e-5,
         ic_x=[0.0]*N, ic_y=[0.13,0.11,0.13,0.11,0.13], ic_z=[0.0]*N, #cond inicial aleatoria 10%
         R4_value=["45k"]*N,
         R_coupling_value="50000k", # el acomplamiento deber mucho mayor que los 5000k ohm 

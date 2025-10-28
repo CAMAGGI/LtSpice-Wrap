@@ -177,7 +177,7 @@ X§U_coupler1_osc5 n009_c1_o5 n005_c1_o5 V+ V- n008_c1_o5 ADTL082
 .model D D
 .lib C:\Users\crist\AppData\Local\LTspice\lib\cmp\standard.dio
 .lib ADI.lib
-.tran 0 0.5s 0.03s 1e-05s 
+.tran 0 0.5s 0.05s 1e-05s 
 .ic V(x_osc1)=0.0 V(y_osc1)=0.13 V(z_osc1)=0.0 V(x_osc2)=0.0 V(y_osc2)=0.11 V(z_osc2)=0.0 V(x_osc3)=0.0 V(y_osc3)=0.13 V(z_osc3)=0.0 V(x_osc4)=0.0 V(y_osc4)=0.11 V(z_osc4)=0.0 V(x_osc5)=0.0 V(y_osc5)=0.13 V(z_osc5)=0.0
 * Rössler-like network with programmable couplings (Heagy-Carroll-Pecora inspired)
 .backanno
