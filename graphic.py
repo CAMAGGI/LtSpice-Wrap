@@ -521,12 +521,14 @@ def plot_xyz_3d_all(
 if __name__ == "__main__":
     # Define conexiones (N=3) – fila=receptor, columna=fuente, tupla=(bx,by,bz)
     connections = [
-        [(0,0,0), (0,0,0), (0,0,0),(0,0,0),(0,1,0)],  # osc2 recibe y_osc1
-        [(0,1,0), (0,0,0), (0,0,0),(0,0,0),(0,1,0)],  # osc1 recibe x_osc1 y y_osc3
-        [(0,0,0), (0,1,0), (0,0,0),(0,0,0),(0,1,0)],
-        [(0,0,0), (0,0,0), (0,1,0),(0,0,0),(0,1,0)],
-        [(0,0,0), (0,0,0), (0,0,0),(0,1,0),(0,0,0)]    # osc3 sin acoples
-    ]
+        #      osc1            osc2            osc3            osc4            osc5            osc6       ← fuentes
+        [(0,0,0), (0,1,0), (0,0,0), (0,0,0), (0,0,0), (0,1,0)],
+        [(0,1,0), (0,0,0), (0,1,0), (0,0,0), (0,0,0), (0,0,0)],
+        [(0,0,0), (0,1,0), (0,0,0), (0,1,0), (0,0,0), (0,0,0)],
+        [(0,0,0), (0,0,0), (0,1,0), (0,0,0), (0,1,0), (0,0,0)],
+        [(0,0,0), (0,0,0), (0,0,0), (0,1,0), (0,0,0), (0,1,0)],
+        [(0,1,0), (0,0,0), (0,0,0), (0,0,0), (0,1,0), (0,0,0)]
+]
     N = len(connections)
 
     # Rutas (ajusta a tu PC)
@@ -541,6 +543,28 @@ if __name__ == "__main__":
             raise FileNotFoundError(f"Ruta inexistente para {label}: {pth}")
 
     # Genera netlist (usar listas por oscilador)
+    import random
+    from typing import List
+
+    def gci(
+        N: int,
+        valor_base: float,
+        rango: float,
+        semilla: int
+    ) -> List[float]:
+        rng = random.Random(semilla)
+
+        if valor_base != 0.0:
+            low  = valor_base * (1.0 - rango)
+            high = valor_base * (1.0 + rango)
+        else:
+            # alrededor de 0: usamos rango como amplitud absoluta
+            low  = -abs(rango)
+            high = +abs(rango)
+
+        return [rng.uniform(low, high) for _ in range(N)]       
+
+
     t0 = time.perf_counter()
     simpath = generate_sim_roessler(
         spice_files_path=work_dir,
@@ -548,9 +572,9 @@ if __name__ == "__main__":
         uoa1_lib_path=uoa_lib,
         connections=connections,
         t_stop=0.5, t_start_save=0.05, t_max=1e-5,
-        ic_x=[0.0]*N, ic_y=[0.13,0.11,0.13,0.11,0.13], ic_z=[0.0]*N, #cond inicial aleatoria 10%
-        R4_value=["45k"]*N,
-        R_coupling_value="50000k", # el acomplamiento deber mucho mayor que los 5000k ohm 
+        ic_x=[0.0]*N, ic_y=gci(N, 0.1, 0.10, 123), ic_z=[0.0]*N, #cond inicial aleatoria 10%
+        R4_value=["35k"]*N,
+        R_coupling_value="500000k", # el acomplamiento deber mucho mayor que los 5000k ohm 
         R_coupler="1k"
     )
 

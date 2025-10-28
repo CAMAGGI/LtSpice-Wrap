@@ -745,69 +745,69 @@ def print_matrix_literal(M: List[List[Tuple[int, int, int]]]) -> None:
 # main de ejemplo 
 # ─────────────────────────────────────────────────────────────────────────────
 def main():
-    """
-    Demostración con 4 ejemplos de redes de 5 osciladores:
-    1. one_for_all
-    2. random
-    3. anillo
-    4. manual
-
-    Convenciones de color en las gráficas:
-        X = rojo
-        Y = negro
-        Z = azul
-    """
-
-    # ─────────────────────────────────────────────────────────────────────
-    # 1. one_for_all
-    # ─────────────────────────────────────────────────────────────────────
-    print("\n=== EJEMPLO 1: one_for_all ===")
-    net_one = OscillatorNetwork(
-        n_oscillators=5,
-        modo="one_for_all",
-        seed=111,
-        self_loops=False   # sin autoconexión
-    )
-    # Solo canal Y (negro)
-    net_one.build(channels=('y',))
-
-    M_one = net_one.tuple_adjacency_matrix()
-    print_matrix_literal(M_one)
-
-    net_one.plot(
-        figsize=(6, 6),
-        radius=1.2,
-        node_radius=0.11,
-        arc_rad=0.22,
-        lw=1.8
-    )
-
-    # ─────────────────────────────────────────────────────────────────────
-    # 2. random
-    # ─────────────────────────────────────────────────────────────────────
-    print("\n=== EJEMPLO 2: random ===")
-    net_rand = OscillatorNetwork(
-        n_oscillators=5,
-        osc_in=2,          # 2 entradas por oscilador
-        osc_out=2,         # 2 salidas por oscilador
-        modo="random",
-        seed=222,
-        self_loops=False   # sin autoconexión
-    )
-    # Conecta usando canales X (rojo) e Y (negro)
-    net_rand.build(channels=('x', 'y'))
-
-    M_rand = net_rand.tuple_adjacency_matrix()
-    print_matrix_literal(M_rand)
-
-    net_rand.plot(
-        figsize=(6, 6),
-        radius=1.2,
-        node_radius=0.11,
-        arc_rad=0.22,
-        lw=1.8
-    )
-
+#   """
+#   Demostración con 4 ejemplos de redes de 5 osciladores:
+#   1. one_for_all
+#    2. random
+#    3. anillo
+#    4. manual
+#
+#    Convenciones de color en las gráficas:
+#        X = rojo
+#        Y = negro
+#        Z = azul
+#    """
+#
+#    # ─────────────────────────────────────────────────────────────────────
+#    # 1. one_for_all
+#    # ─────────────────────────────────────────────────────────────────────
+#    print("\n=== EJEMPLO 1: one_for_all ===")
+#    net_one = OscillatorNetwork(
+#        n_oscillators=5,
+#        modo="one_for_all",
+#        seed=111,
+#        self_loops=False   # sin autoconexión
+#    )
+#    # Solo canal Y (negro)
+#    net_one.build(channels=('y',))
+#
+#    M_one = net_one.tuple_adjacency_matrix()
+#    print_matrix_literal(M_one)
+#
+#    net_one.plot(
+#        figsize=(6, 6),
+#        radius=1.2,
+#        node_radius=0.11,
+#        arc_rad=0.22,
+#        lw=1.8
+#    )
+#
+#    # ─────────────────────────────────────────────────────────────────────
+#    # 2. random
+#    # ─────────────────────────────────────────────────────────────────────
+#    print("\n=== EJEMPLO 2: random ===")
+#    net_rand = OscillatorNetwork(
+#        n_oscillators=5,
+#        osc_in=2,          # 2 entradas por oscilador
+#        osc_out=2,         # 2 salidas por oscilador
+#        modo="random",
+#        seed=222,
+#        self_loops=False   # sin autoconexión
+#    )
+#    # Conecta usando canales X (rojo) e Y (negro)
+#    net_rand.build(channels=('x', 'y'))
+#
+#    M_rand = net_rand.tuple_adjacency_matrix()
+#    print_matrix_literal(M_rand)
+#
+#    net_rand.plot(
+#        figsize=(6, 6),
+#        radius=1.2,
+#        node_radius=0.11,
+#        arc_rad=0.22,
+#        lw=1.8
+#    )
+#
     # ─────────────────────────────────────────────────────────────────────
     # 3. anillo
     # ─────────────────────────────────────────────────────────────────────
@@ -836,41 +836,41 @@ def main():
     # ─────────────────────────────────────────────────────────────────────
     # 4. manual
     # ─────────────────────────────────────────────────────────────────────
-    print("\n=== EJEMPLO 4: manual ===")
+    #print("\n=== EJEMPLO 4: manual ===")
     # Matriz manual M_manual:
     # Fila i = receptor osc(i+1)
     # Columna j = fuente   osc(j+1)
     # Cada tupla es (bx,by,bz).
     # Aquí sólo usamos canal Y (=1 en la segunda posición).
-    M_manual = [
         #      osc1        osc2        osc3        osc4        osc5   ← fuentes
-        [(0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,1,0)],
-        [(0,1,0), (0,0,0), (0,0,0), (0,0,0), (0,1,0)],
-        [(0,0,0), (0,1,0), (0,0,0), (0,0,0), (0,1,0)],
-        [(0,0,0), (0,0,0), (0,1,0), (0,0,0), (0,1,0)],
-        [(0,0,0), (0,0,0), (0,0,0), (0,1,0), (0,0,0)]
-    ]
-
-    net_manual = OscillatorNetwork(
-        n_oscillators=5,
-        modo="manual",
-        seed=444,
-        self_loops=False   # sin autoconexión
-    )
-    net_manual.set_from_tuple_matrix(M_manual)
-
-    # Confirmamos la misma matriz (puede cambiar si self_loops recortara algo)
-    M_manual_effective = net_manual.tuple_adjacency_matrix()
-    print_matrix_literal(M_manual_effective)
-
-    net_manual.plot(
-        figsize=(6, 6),
-        radius=1.2,
-        node_radius=0.11,
-        arc_rad=0.22,
-        lw=1.8
-    )
-
+    #M_manual = [
+    #    [(0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,1,0)],
+    #    [(0,1,0), (0,0,0), (0,0,0), (0,0,0), (0,1,0)],
+    #    [(0,0,0), (0,1,0), (0,0,0), (0,0,0), (0,1,0)],
+    #    [(0,0,0), (0,0,0), (0,1,0), (0,0,0), (0,1,0)],
+    #    [(0,0,0), (0,0,0), (0,0,0), (0,1,0), (0,0,0)]
+    #]
+#
+    #net_manual = OscillatorNetwork(
+    #    n_oscillators=5,
+    #    modo="manual",
+    #    seed=444,
+    #    self_loops=False   # sin autoconexión
+    #)
+    #net_manual.set_from_tuple_matrix(M_manual)
+#
+    ## Confirmamos la misma matriz (puede cambiar si self_loops recortara algo)
+    #M_manual_effective = net_manual.tuple_adjacency_matrix()
+    #print_matrix_literal(M_manual_effective)
+#
+    #net_manual.plot(
+    #    figsize=(6, 6),
+    #    radius=1.2,
+    #    node_radius=0.11,
+    #    arc_rad=0.22,
+    #    lw=1.8
+    #)
+#
 
 if __name__ == "__main__":
     main()
