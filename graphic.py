@@ -2,6 +2,7 @@
 import os
 import re
 import time
+from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Tuple, Optional, Any
 
@@ -45,7 +46,7 @@ def get_xyz_for_osc_raw(out_multi: Dict, i: int) -> Tuple[np.ndarray, np.ndarray
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Resample / centrado (igual para TODAS las señales)
+# Resample / centrado
 # ─────────────────────────────────────────────────────────────────────────────
 def _uniform_timebase(time_ref: np.ndarray) -> np.ndarray:
     """
@@ -63,11 +64,7 @@ def _resample_and_center(time_ref: np.ndarray, signal: np.ndarray, t_uniform: np
     sig_new = np.interp(t_uniform, time_ref, signal)
     sig_new = sig_new - np.mean(sig_new)
     return sig_new
-    # Original
-    # time_new = np.linspace(time[0], time[-1], len(signal)) 
-    # #signal_new = np.interp(time_new, time, signal) 
-    # #time = time_new 
-    # signal = signal_new - np.mean(signal_new)
+
 
 def get_xyz_for_osc_resampled(out_multi: Dict, i: int) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
@@ -148,27 +145,72 @@ def _get_series_multi_resampled(
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 1) Señales vs tiempo (múltiples) en un mismo eje
+# Timestamp y guardado centralizado
+# ─────────────────────────────────────────────────────────────────────────────
+def _timestamp_str() -> str:
+    """
+    Devuelve timestamp legible/apto para nombres de archivo:
+    YYYYMMDD_HHMMSS
+    """
+    return datetime.now().strftime("%Y%m%d_%H%M%S")
+
+
+def _save_fig_with_timestamp(fig: plt.Figure, base_dir: Path, base_name: str, ts: str) -> Path:
+    """
+    Guarda la figura `fig` en base_dir con nombre base_name + '_' + ts + '.png'
+    Crea el directorio si no existe.
+    """
+    base_dir = Path(base_dir)
+    base_dir.mkdir(parents=True, exist_ok=True)
+    out_path = base_dir / f"{base_name}_{ts}.png"
+    fig.savefig(out_path, dpi=300)
+    print(f"Gráfico guardado en: {out_path}")
+    return out_path
+
+
+def _write_sim_log(base_dir: Path, ts: str, params: Dict[str, Any]) -> Path:
+    """
+    Escribe un archivo .txt con las condiciones de simulación.
+    Nombre: simlog_<ts>.txt
+    Contenido: timestamp, fecha/hora local y parámetros de simulación.
+    """
+    base_dir = Path(base_dir)
+    base_dir.mkdir(parents=True, exist_ok=True)
+    out_path = base_dir / f"simlog_{ts}.txt"
+
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(f"Simulación timestamp carpeta: {ts}\n")
+        f.write(f"Fecha/Hora local: {datetime.now().isoformat()}\n")
+        f.write("Parámetros de simulación:\n")
+        for k, v in params.items():
+            f.write(f"  {k}: {v}\n")
+
+    print(f"Log de simulación guardado en: {out_path}")
+    return out_path
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 1) Señales vs tiempo
 # ─────────────────────────────────────────────────────────────────────────────
 def plot_signals_vs_time_multi(
     out_multi: Dict[str, Any],
     signals: List[str],
     title: str = "Señales vs tiempo",
-    save_path: Optional[Path] = None,
+    save_dir: Optional[Path] = None,
+    save_basename: str = "signals_vs_time_multi",
+    timestamp_suffix: Optional[str] = None,
     stride: int = 1,
     linewidth: float = 1.4,
 ):
     """
     Grafica todas las señales indicadas en 'signals' vs tiempo en el mismo eje.
-    Cada señal tiene SU propio color distinto.
-    Todas las señales se remuestrean a la misma malla uniforme y se centran en media 0.
+    Todas remuestreadas a la misma malla y centradas.
+    Si save_dir no es None, guarda con timestamp.
     """
     if not signals:
         raise ValueError("Debes entregar al menos una señal.")
 
-    # Ciclo de colores consistente
     color_cycle = plt.cm.tab10(np.linspace(0, 1, max(len(signals), 10)))
-
     fig, ax = plt.subplots(figsize=(9, 4.8))
 
     for idx, sig in enumerate(signals):
@@ -188,37 +230,31 @@ def plot_signals_vs_time_multi(
     ax.legend(loc="best", fontsize=9)
     plt.tight_layout()
 
-    if save_path is not None:
-        save_path = Path(save_path)
-        save_path.parent.mkdir(parents=True, exist_ok=True)
-        fig.savefig(save_path, dpi=300)
-        print(f"Gráfico guardado en: {save_path}")
+    if save_dir is not None:
+        ts = timestamp_suffix if timestamp_suffix is not None else _timestamp_str()
+        _save_fig_with_timestamp(fig, save_dir, save_basename, ts)
 
     plt.show()
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 2) Pares Y vs X en grillas 2×3 (6 por figura)
+# 2) Pares Y vs X en grillas 2×3
 # ─────────────────────────────────────────────────────────────────────────────
 def plot_signal_pairs_xy_grid_multi(
     out_multi: Dict[str, Any],
     pairs: List[Tuple[str, str]],
     title_prefix: str = "Y vs X (paramétrico por pares)",
     save_dir: Optional[Path] = None,
+    save_prefix: str = "pairs_xy_fig_",
+    timestamp_suffix: Optional[str] = None,
     stride: int = 1,
     linewidth: float = 1.4,
     equal_aspect: bool = False,
 ):
     """
-    Grafica un conjunto de pares como Y vs X (paramétrico).
-    Cada tupla es (sigY, sigX) y se dibuja un subplot por tupla.
-    - 6 subplots por figura (2 filas × 3 columnas). Si hay más, crea más figuras.
-    - Color: cada subplot tiene un color distinto, independiente del canal.
-    - Remuestreo y centrado de ambas señales antes de graficar.
-
-    Ejemplo:
-      pairs = [("osc1_x","osc2_x"), ("osc1_y","osc2_z"), ...]
-      => primer elemento (Y), segundo (X).
+    Grafica pares (sigY, sigX) como órbitas paramétricas Y vs X.
+    Hasta 6 subplots/ficha (2x3). Si save_dir != None, se guardan las figuras
+    con timestamp.
     """
     if not pairs:
         raise ValueError("La lista 'pairs' está vacía.")
@@ -227,8 +263,8 @@ def plot_signal_pairs_xy_grid_multi(
     total = len(pairs)
     nfigs = (total + per_fig - 1) // per_fig
 
-    # Paleta por subplot
     color_cycle = plt.cm.tab10(np.linspace(0, 1, max(len(pairs), 10)))
+    ts = timestamp_suffix if timestamp_suffix is not None else _timestamp_str()
 
     for fig_idx in range(nfigs):
         start = fig_idx * per_fig
@@ -242,16 +278,11 @@ def plot_signal_pairs_xy_grid_multi(
         for k, (sigY, sigX) in enumerate(chunk):
             ax = ax_list[k]
 
-            # Serie Y remuestreada
             tY_u, yY_u, labelY = _get_series_multi_resampled(out_multi, sigY)
-            # Serie X remuestreada
             tX_u, yX_u, labelX = _get_series_multi_resampled(out_multi, sigX)
 
-            # Aquí asumimos misma longitud tras remuestreo uniforme global
-            # (se usa la misma duración y mismo Nref, por construcción)
             x_vals = yX_u[::stride]
             y_vals = yY_u[::stride]
-
             color_pair = color_cycle[(start + k) % len(color_cycle)]
 
             ax.plot(
@@ -274,7 +305,6 @@ def plot_signal_pairs_xy_grid_multi(
                 ax.set_xlim(xm - m, xm + m)
                 ax.set_ylim(ym - m, ym + m)
 
-        # Eliminar subplots vacíos si chunk < 6
         for k in range(len(chunk), per_fig):
             fig.delaxes(ax_list[k])
 
@@ -282,19 +312,19 @@ def plot_signal_pairs_xy_grid_multi(
         plt.tight_layout(rect=[0, 0, 1, 0.96])
 
         if save_dir is not None:
-            save_dir = Path(save_dir)
-            save_dir.mkdir(parents=True, exist_ok=True)
-            out_path = save_dir / f"pairs_xy_fig_{fig_idx+1:02d}.png"
-            fig.savefig(out_path, dpi=300)
-            print(f"Gráfico guardado en: {out_path}")
+            base_name = f"{save_prefix}{fig_idx+1:02d}"
+            _save_fig_with_timestamp(fig, save_dir, base_name, ts)
 
         plt.show()
+
 
 def plot_signal_pairs_xy_heatmap_multi(
     out_multi: Dict[str, Any],
     pairs: List[Tuple[str, str]],
     title_prefix: str = "Densidad Y vs X (mapa de calor)",
     save_dir: Optional[Path] = None,
+    save_prefix: str = "pairs_xy_heatmap_fig_",
+    timestamp_suffix: Optional[str] = None,
     stride: int = 1,
     nbins: int = 200,
     equal_aspect: bool = False,
@@ -304,30 +334,16 @@ def plot_signal_pairs_xy_heatmap_multi(
     colorbar: bool = True,
 ):
     """
-    Versión "heatmap" de plot_signal_pairs_xy_grid_multi.
-    Para cada tupla (sigY, sigX):
-      - sigY define el eje Y,
-      - sigX define el eje X,
-    pero en lugar de dibujar la órbita paramétrica se dibuja
-    un mapa de densidad (histograma 2D) de los puntos (X,Y).
-
-    Parámetros principales:
-    - pairs: lista de tuplas (sigY, sigX).
-    - stride: submuestreo antes de acumular (1 = sin submuestreo).
-    - nbins: número de bins en cada eje para el histograma 2D.
-    - equal_aspect: fuerza misma escala en ejes X/Y.
-    - vmin, vmax: límites manuales para la escala de color (opcional).
-    - cmap: colormap para la densidad.
-    - colorbar: si True, agrega barra de color por subplot.
-
-    Produce 6 subplots por figura (2 filas × 3 columnas).
+    Versión heatmap de las órbitas paramétricas Y vs X.
+    Si save_dir no es None, guarda cada figura con timestamp.
     """
     if not pairs:
         raise ValueError("La lista 'pairs' está vacía.")
 
     ncols, nrows, per_fig = 3, 2, 6
     total = len(pairs)
-    nfigs = (total + per_fig - 1) // per_fig  # redondeo hacia arriba
+    nfigs = (total + per_fig - 1) // per_fig
+    ts = timestamp_suffix if timestamp_suffix is not None else _timestamp_str()
 
     for fig_idx in range(nfigs):
         start = fig_idx * per_fig
@@ -347,30 +363,15 @@ def plot_signal_pairs_xy_heatmap_multi(
         for k, (sigY, sigX) in enumerate(chunk):
             ax = ax_list[k]
 
-            # Serie Y remuestreada y centrada
             tY_u, yY_u, labelY = _get_series_multi_resampled(out_multi, sigY)
-            # Serie X remuestreada y centrada
             tX_u, yX_u, labelX = _get_series_multi_resampled(out_multi, sigX)
 
-            # Asumimos misma longitud tras remuestreo uniforme global.
             x_vals = yX_u[::stride]
             y_vals = yY_u[::stride]
 
-            # Construimos histograma 2D
-            # bins se calculan automáticamente de acuerdo al rango de datos
-            H, xedges, yedges = np.histogram2d(
-                x_vals,
-                y_vals,
-                bins=nbins
-            )
-            # H tiene shape (nbins, nbins), xedges e yedges tienen len(nbins+1)
+            H, xedges, yedges = np.histogram2d(x_vals, y_vals, bins=nbins)
+            Z = H.T  # adaptar a pcolormesh
 
-            # Transponemos/cambiamos ejes para que X sea horizontal y Y vertical
-            # histogram2d devuelve H de forma H[x_bin, y_bin]
-            # pcolormesh espera Z[i,j] mapeado a X[i],Y[j]
-            Z = H.T
-
-            # Plot heatmap
             mesh = ax.pcolormesh(
                 xedges,
                 yedges,
@@ -381,7 +382,6 @@ def plot_signal_pairs_xy_heatmap_multi(
                 vmax=vmax
             )
 
-            # Estilo del subplot
             ax.set_xlabel(f"{labelX} (centrada)")
             ax.set_ylabel(f"{labelY} (centrada)")
             ax.set_title(
@@ -390,7 +390,6 @@ def plot_signal_pairs_xy_heatmap_multi(
             )
             ax.grid(False)
 
-            # Escala 1:1 opcional
             if equal_aspect:
                 xr = x_vals.max() - x_vals.min()
                 yr = y_vals.max() - y_vals.min()
@@ -405,11 +404,9 @@ def plot_signal_pairs_xy_heatmap_multi(
                 cbar = fig.colorbar(mesh, ax=ax)
                 cbar.set_label("Densidad (recuentos por celda)", fontsize=8)
 
-        # Eliminar subplots vacíos si chunk < 6
         for k in range(len(chunk), per_fig):
             fig.delaxes(ax_list[k])
 
-        # Título general de la figura
         fig.suptitle(
             f"{title_prefix} — Fig {fig_idx + 1}/{nfigs}",
             fontsize=12,
@@ -417,33 +414,29 @@ def plot_signal_pairs_xy_heatmap_multi(
         )
         plt.tight_layout(rect=[0, 0, 1, 0.96])
 
-        # Guardado opcional
         if save_dir is not None:
-            save_dir = Path(save_dir)
-            save_dir.mkdir(parents=True, exist_ok=True)
-            out_path = save_dir / f"pairs_xy_heatmap_fig_{fig_idx+1:02d}.png"
-            fig.savefig(out_path, dpi=300)
-            print(f"Heatmap guardado en: {out_path}")
+            base_name = f"{save_prefix}{fig_idx+1:02d}"
+            _save_fig_with_timestamp(fig, save_dir, base_name, ts)
 
         plt.show()
 
+
 # ─────────────────────────────────────────────────────────────────────────────
-# 3) Plot 3D: todas las órbitas x–y–z en el mismo eje 3D
-#     - cada oscilador distinto color
-#     - con resampleo y centrado
+# 3) Plot 3D: todas las órbitas x–y–z
 # ─────────────────────────────────────────────────────────────────────────────
 def plot_xyz_3d_all(
     out_multi: Dict,
     title: str = "Red de Rössler: trayectorias x-y-z",
-    save_path: Path | None = None,
+    save_dir: Path | None = None,
+    save_basename: str = "rossler_all_3D",
+    timestamp_suffix: Optional[str] = None,
     stride: int = 1,
     linewidth: float = 1.2,
     alpha: float = 0.95,
 ):
     """
-    Dibuja todas las trayectorias (x_i, y_i, z_i) en un mismo sistema de ejes 3D.
-    - Cada oscilador va en un color distinto.
-    - TODAS las señales se remuestrean sobre la misma malla uniforme y se centran.
+    Dibuja todas las trayectorias (x_i, y_i, z_i) en un mismo eje 3D.
+    Si save_dir no es None, guarda con timestamp.
     """
     if "time" not in out_multi:
         raise ValueError("out_multi no contiene 'time'. ¿Llamaste a analyze_result_multi?")
@@ -455,7 +448,6 @@ def plot_xyz_3d_all(
     fig = plt.figure(figsize=(9, 7))
     ax = fig.add_subplot(111, projection="3d")
 
-    # paleta por oscilador
     color_cycle = plt.cm.tab10(np.linspace(0, 1, max(len(osc_idxs), 10)))
 
     xs_all, ys_all, zs_all = [], [], []
@@ -481,7 +473,6 @@ def plot_xyz_3d_all(
         ys_all.append(y_plot)
         zs_all.append(z_plot)
 
-    # Etiquetas y estilo
     ax.set_xlabel("x (centrada) [V]")
     ax.set_ylabel("y (centrada) [V]")
     ax.set_zlabel("z (centrada) [V]")
@@ -506,11 +497,9 @@ def plot_xyz_3d_all(
 
     plt.tight_layout()
 
-    if save_path is not None:
-        save_path = Path(save_path)
-        save_path.parent.mkdir(parents=True, exist_ok=True)
-        fig.savefig(save_path, dpi=300)
-        print(f"Gráfico guardado en: {save_path}")
+    if save_dir is not None:
+        ts = timestamp_suffix if timestamp_suffix is not None else _timestamp_str()
+        _save_fig_with_timestamp(fig, save_dir, save_basename, ts)
 
     plt.show()
 
@@ -519,7 +508,7 @@ def plot_xyz_3d_all(
 # MAIN de ejemplo
 # ─────────────────────────────────────────────────────────────────────────────
 if __name__ == "__main__":
-    # Define conexiones (N=3) – fila=receptor, columna=fuente, tupla=(bx,by,bz)
+    # Conexiones (ejemplo)
     connections = [
         #      osc1            osc2            osc3            osc4            osc5            osc6       ← fuentes
         [(0,0,0), (0,1,0), (0,0,0), (0,0,0), (0,0,0), (0,1,0)],
@@ -528,83 +517,108 @@ if __name__ == "__main__":
         [(0,0,0), (0,0,0), (0,1,0), (0,0,0), (0,1,0), (0,0,0)],
         [(0,0,0), (0,0,0), (0,0,0), (0,1,0), (0,0,0), (0,1,0)],
         [(0,1,0), (0,0,0), (0,0,0), (0,0,0), (0,1,0), (0,0,0)]
-]
+    ]
     N = len(connections)
 
-    # Rutas (ajusta a tu PC)
+    # Rutas base (ajusta a tu PC)
     spice_exe = r"C:\Users\crist\AppData\Local\Programs\ADI\LTspice\LTspice.exe"
-    work_dir  = Path(__file__).resolve().parent / "spice"
+    base_work_dir = Path(__file__).resolve().parent / "spice"
     std_dio   = r"C:\Users\crist\AppData\Local\LTspice\lib\cmp\standard.dio"
     uoa_lib   = "ADI.lib"  # o ruta absoluta si LTspice no la resuelve
 
-    # Validación mínima de archivos
+    # Validación de binarios/bibliotecas críticos
     for pth, label in [(spice_exe, "LTspice.exe"), (std_dio, "standard.dio")]:
         if not os.path.isfile(pth):
             raise FileNotFoundError(f"Ruta inexistente para {label}: {pth}")
 
-    # Genera netlist (usar listas por oscilador)
+    # Función para condiciones iniciales aleatorias
     import random
-    from typing import List
-
-    def gci(
-        N: int,
-        valor_base: float,
-        rango: float,
-        semilla: int
-    ) -> List[float]:
+    def gci(N: int, valor_base: float, rango: float, semilla: int) -> List[float]:
         rng = random.Random(semilla)
-
         if valor_base != 0.0:
             low  = valor_base * (1.0 - rango)
             high = valor_base * (1.0 + rango)
         else:
-            # alrededor de 0: usamos rango como amplitud absoluta
             low  = -abs(rango)
             high = +abs(rango)
+        return [rng.uniform(low, high) for _ in range(N)]
 
-        return [rng.uniform(low, high) for _ in range(N)]       
+    # Timestamp único de esta corrida
+    run_ts = _timestamp_str()
 
+    # Carpeta dedicada a esta corrida:
+    #   .../spice/<YYYYMMDD_HHMMSS>/
+    run_dir = base_work_dir / run_ts
+    run_dir.mkdir(parents=True, exist_ok=True)
 
+    # Definición de parámetros que queremos dejar trazados en el log
+    sim_params = {
+        "N": N,
+        "connections": connections,
+        "t_stop": 0.5,
+        "t_start_save": 0.05,
+        "t_max": 1e-5,
+        "ic_x": [0.0]*N,
+        "ic_y": gci(N, 0.1, 0.10, 123),
+        "ic_z": [0.0]*N,
+        "R4_value": ["35k"]*N,
+        "R_coupling_value": "50000k",
+        "R_coupler": "1k",
+        "std_dio_lib_path": std_dio,
+        "uoa1_lib_path": uoa_lib,
+        "spice_files_path": str(run_dir),
+        "spice_exe_path": spice_exe,
+    }
+
+    # Guardar log de simulación con timestamp en la carpeta de la corrida
+    _write_sim_log(run_dir, run_ts, sim_params)
+
+    # Generar netlist / archivos SPICE dentro de run_dir
     t0 = time.perf_counter()
     simpath = generate_sim_roessler(
-        spice_files_path=work_dir,
+        spice_files_path=run_dir,
         std_dio_lib_path=std_dio,
         uoa1_lib_path=uoa_lib,
         connections=connections,
-        t_stop=0.5, t_start_save=0.05, t_max=1e-5,
-        ic_x=[0.0]*N, ic_y=gci(N, 0.1, 0.10, 123), ic_z=[0.0]*N, #cond inicial aleatoria 10%
-        R4_value=["35k"]*N,
-        R_coupling_value="500000k", # el acomplamiento deber mucho mayor que los 5000k ohm 
-        R_coupler="1k"
+        t_stop=sim_params["t_stop"],
+        t_start_save=sim_params["t_start_save"],
+        t_max=sim_params["t_max"],
+        ic_x=sim_params["ic_x"],
+        ic_y=sim_params["ic_y"],
+        ic_z=sim_params["ic_z"],
+        R4_value=sim_params["R4_value"],
+        R_coupling_value=sim_params["R_coupling_value"],
+        R_coupler=sim_params["R_coupler"]
     )
 
-    # Corre la simulación
-    t0 = time.perf_counter()
-    raw = run_spice(spice_exe_path=spice_exe, spice_files_path=work_dir)
+    # Ejecutar LTspice en run_dir
+    raw = run_spice(spice_exe_path=spice_exe, spice_files_path=run_dir)
     t1 = time.perf_counter()
-    elapsed = t1 - t0
-    print(f"Tiempo de ejecución simulación: {elapsed:.6f} s")
+    print(f"Tiempo de ejecución simulación: {t1 - t0:.6f} s")
+
+    # Analizar resultados
     t0 = time.perf_counter()
-    # Analiza: devuelve dict con time + dicts x/y/z por oscilador
     out_multi = analyze_result_multi(raw)
     t1 = time.perf_counter()
-    elapsed = t1 - t0
-    print(f"Tiempo de ejecución analisis: {elapsed:.6f} s")
+    print(f"Tiempo de ejecución análisis: {t1 - t0:.6f} s")
+
+    # 3D: trayectorias x-y-z (todas)
     t0 = time.perf_counter()
-    # 3D: todas las trayectorias (resampleadas y centradas)
     plot_xyz_3d_all(
         out_multi,
         title="Red de Rössler: trayectorias x-y-z (remuestreadas, centradas)",
-        save_path=work_dir / "rossler_all_3D.png",
+        save_dir=run_dir,
+        save_basename="rossler_all_3D",
+        timestamp_suffix=run_ts,
         stride=1,
         linewidth=1.0,
         alpha=0.95
     )
     t1 = time.perf_counter()
-    elapsed = t1 - t0
-    print(f"Tiempo de ejecución plot 3D: {elapsed:.6f} s")
+    print(f"Tiempo de ejecución plot 3D: {t1 - t0:.6f} s")
+
+    # Varias señales vs tiempo
     t0 = time.perf_counter()
-    # 1) Varias señales vs tiempo (mismo eje), cada una con color distinto
     plot_signals_vs_time_multi(
         out_multi,
         signals=[
@@ -615,15 +629,16 @@ if __name__ == "__main__":
             "osc5_y"
         ],
         title="Señales vs tiempo (remuestreadas, centradas)",
-        save_path=work_dir / "signals_vs_time_multi.png",
+        save_dir=run_dir,
+        save_basename="signals_vs_time_multi",
+        timestamp_suffix=run_ts,
         stride=1,
         linewidth=0.6
     )
     t1 = time.perf_counter()
-    elapsed = t1 - t0
-    print(f"Tiempo de ejecución sign vs time: {elapsed:.6f} s")
-    t0 = time.perf_counter()
-    # 2) Pares Y vs X, color distinto por subplot
+    print(f"Tiempo de ejecución señales vs tiempo: {t1 - t0:.6f} s")
+
+    # Pares Y vs X (órbitas)
     pairs_xy = [
         ("osc1_y", "osc2_y"),
         ("osc1_y", "osc3_y"),
@@ -636,36 +651,36 @@ if __name__ == "__main__":
         ("osc3_y", "osc5_y"),
         ("osc4_y", "osc5_y")
     ]
-    t1 = time.perf_counter()
-    elapsed = t1 - t0
-    print(f"Tiempo de ejecución simulación: {elapsed:.6f} s")
+
     t0 = time.perf_counter()
     plot_signal_pairs_xy_grid_multi(
         out_multi,
         pairs=pairs_xy,
         title_prefix="Comparaciones Ym vs Yn (remuestreadas, centradas)",
-        save_dir=work_dir,
+        save_dir=run_dir,
+        save_prefix="pairs_xy_fig_",
+        timestamp_suffix=run_ts,
         stride=1,
         linewidth=0.6,
         equal_aspect=True
     )
     t1 = time.perf_counter()
-    elapsed = t1 - t0
-    print(f"Tiempo de ejecución simulación: {elapsed:.6f} s")
+    print(f"Tiempo de ejecución comparaciones XY grid: {t1 - t0:.6f} s")
+
+    # Mapas de densidad Y vs X
     t0 = time.perf_counter()
     plot_signal_pairs_xy_heatmap_multi(
         out_multi,
         pairs=pairs_xy,
         title_prefix="Mapa de densidad Y vs X",
-        save_dir=work_dir,
+        save_dir=run_dir,
+        save_prefix="pairs_xy_heatmap_fig_",
+        timestamp_suffix=run_ts,
         stride=1,
         nbins=200,
         equal_aspect=True,
         cmap="inferno",
         colorbar=True
     )
-    
     t1 = time.perf_counter()
-    elapsed = t1 - t0
-    print(f"Tiempo de ejecución comarasion grid: {elapsed:.6f} s")
-    t0 = time.perf_counter()
+    print(f"Tiempo de ejecución heatmaps XY: {t1 - t0:.6f} s")

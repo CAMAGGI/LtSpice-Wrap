@@ -20,7 +20,7 @@ R13_osc1 y_osc1 n002_o1 5000k
 R4_osc1 y_osc1 n006_o1 35k
 R1_sum_osc1 n004_o1 n003_o1 1k
 X§U_sum_osc1 0 n003_o1 V+ V- n004_o1 ADTL082
-R_coupling_osc1 n002_o1 n004_o1 500000k
+R_coupling_osc1 n002_o1 n004_o1 50000k
 X§Ux_osc1 0 n001_o1 V+ V- x_osc1 ADTL082
 X§Uy_osc1 0 n002_o1 V+ V- y_osc1 ADTL082
 X§Uz_osc1 0 n010_o1 V+ V- z_osc1 ADTL082
@@ -45,7 +45,7 @@ R13_osc2 y_osc2 n002_o2 5000k
 R4_osc2 y_osc2 n006_o2 35k
 R1_sum_osc2 n004_o2 n003_o2 1k
 X§U_sum_osc2 0 n003_o2 V+ V- n004_o2 ADTL082
-R_coupling_osc2 n002_o2 n004_o2 500000k
+R_coupling_osc2 n002_o2 n004_o2 50000k
 X§Ux_osc2 0 n001_o2 V+ V- x_osc2 ADTL082
 X§Uy_osc2 0 n002_o2 V+ V- y_osc2 ADTL082
 X§Uz_osc2 0 n010_o2 V+ V- z_osc2 ADTL082
@@ -70,7 +70,7 @@ R13_osc3 y_osc3 n002_o3 5000k
 R4_osc3 y_osc3 n006_o3 35k
 R1_sum_osc3 n004_o3 n003_o3 1k
 X§U_sum_osc3 0 n003_o3 V+ V- n004_o3 ADTL082
-R_coupling_osc3 n002_o3 n004_o3 500000k
+R_coupling_osc3 n002_o3 n004_o3 50000k
 X§Ux_osc3 0 n001_o3 V+ V- x_osc3 ADTL082
 X§Uy_osc3 0 n002_o3 V+ V- y_osc3 ADTL082
 X§Uz_osc3 0 n010_o3 V+ V- z_osc3 ADTL082
@@ -95,7 +95,7 @@ R13_osc4 y_osc4 n002_o4 5000k
 R4_osc4 y_osc4 n006_o4 35k
 R1_sum_osc4 n004_o4 n003_o4 1k
 X§U_sum_osc4 0 n003_o4 V+ V- n004_o4 ADTL082
-R_coupling_osc4 n002_o4 n004_o4 500000k
+R_coupling_osc4 n002_o4 n004_o4 50000k
 X§Ux_osc4 0 n001_o4 V+ V- x_osc4 ADTL082
 X§Uy_osc4 0 n002_o4 V+ V- y_osc4 ADTL082
 X§Uz_osc4 0 n010_o4 V+ V- z_osc4 ADTL082
@@ -120,7 +120,7 @@ R13_osc5 y_osc5 n002_o5 5000k
 R4_osc5 y_osc5 n006_o5 35k
 R1_sum_osc5 n004_o5 n003_o5 1k
 X§U_sum_osc5 0 n003_o5 V+ V- n004_o5 ADTL082
-R_coupling_osc5 n002_o5 n004_o5 500000k
+R_coupling_osc5 n002_o5 n004_o5 50000k
 X§Ux_osc5 0 n001_o5 V+ V- x_osc5 ADTL082
 X§Uy_osc5 0 n002_o5 V+ V- y_osc5 ADTL082
 X§Uz_osc5 0 n010_o5 V+ V- z_osc5 ADTL082
@@ -145,7 +145,7 @@ R13_osc6 y_osc6 n002_o6 5000k
 R4_osc6 y_osc6 n006_o6 35k
 R1_sum_osc6 n004_o6 n003_o6 1k
 X§U_sum_osc6 0 n003_o6 V+ V- n004_o6 ADTL082
-R_coupling_osc6 n002_o6 n004_o6 500000k
+R_coupling_osc6 n002_o6 n004_o6 50000k
 X§Ux_osc6 0 n001_o6 V+ V- x_osc6 ADTL082
 X§Uy_osc6 0 n002_o6 V+ V- y_osc6 ADTL082
 X§Uz_osc6 0 n010_o6 V+ V- z_osc6 ADTL082

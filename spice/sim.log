@@ -1,6 +1,6 @@
 LTspice 24.1.9 for Windows
 Circuit: C:\Users\crist\Desktop\Wrapper\LtSpice-Wrap\spice\sim.sp
-Start Time: Tue Oct 28 11:31:08 2025
+Start Time: Tue Oct 28 11:53:05 2025
 solver = Normal
 Maximum thread count: 20
 tnom = 27
@@ -59,7 +59,7 @@ Source Step = 63.6364%
 Source Step = 93.9394%
 Source stepping succeeded in finding the operating point.
 
-Total elapsed time: 9.601 seconds.
+Total elapsed time: 9.127 seconds.
 
 Files loaded:
 C:\Users\crist\Desktop\Wrapper\LtSpice-Wrap\spice\sim.sp
