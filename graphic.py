@@ -2,6 +2,7 @@
 import os
 import re
 import time
+
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Tuple, Optional, Any
@@ -12,7 +13,7 @@ from mpl_toolkits.mplot3d import Axes3D  # noqa: F401
 
 # Debe contener: generate_sim_roessler, run_spice, analyze_result_multi
 from Netlist import generate_sim_roessler, run_spice, analyze_result_multi
-
+from test_graph import OscillatorNetwork
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Utilidades de índices y extracción básica
@@ -509,21 +510,17 @@ def plot_xyz_3d_all(
 # ─────────────────────────────────────────────────────────────────────────────
 if __name__ == "__main__":
     # Conexiones (ejemplo)
-    connections = [
-        #      osc1            osc2            osc3            osc4            osc5            osc6       ← fuentes
-        [(0,0,0), (0,1,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,1,0)],
-        [(0,1,0), (0,0,0), (0,1,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0)],
-        [(0,0,0), (0,1,0), (0,0,0), (0,1,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0)],
-        [(0,0,0), (0,0,0), (0,1,0), (0,0,0), (0,1,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0)],
-        [(0,0,0), (0,0,0), (0,0,0), (0,1,0), (0,0,0), (0,1,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0)],
-        [(0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,1,0), (0,0,0), (0,1,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0)],
-        [(0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,1,0), (0,0,0), (0,1,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0)],
-        [(0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,1,0), (0,0,0), (0,1,0), (0,0,0), (0,0,0), (0,0,0)],
-        [(0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,1,0), (0,0,0), (0,1,0), (0,0,0), (0,0,0)],
-        [(0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,1,0), (0,0,0), (0,1,0), (0,0,0)],
-        [(0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,1,0), (0,0,0), (0,1,0)],
-        [(0,1,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,1,0), (0,0,0)]
-]
+    net_ring = OscillatorNetwork(
+        n_oscillators=5,
+        osc_out=2,         # define cuántos vecinos conecta (adelante/atrás)
+        modo="anillo",
+        seed=333,
+        self_loops=False   # sin autoconexión
+    )
+    net_ring.build(channels=('y'))
+
+    connections = net_ring.tuple_adjacency_matrix() 
+    print (connections)
     N = len(connections)
 
     # Rutas base (ajusta a tu PC)
@@ -632,14 +629,7 @@ if __name__ == "__main__":
             "osc2_y",
             "osc3_y",
             "osc4_y",
-            "osc5_y",
-            "osc6_y",
-            "osc7_y",
-            "osc8_y",
-            "osc9_y",
-            "osc10_y",
-            "osc11_y",
-            "osc12_y"
+            "osc5_y"
 
         ],
         title="Señales vs tiempo (remuestreadas, centradas)",

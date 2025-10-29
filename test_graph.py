@@ -813,7 +813,7 @@ def main():
     # ─────────────────────────────────────────────────────────────────────
     print("\n=== EJEMPLO 3: anillo ===")
     net_ring = OscillatorNetwork(
-        n_oscillators=12,
+        n_oscillators=50,
         osc_out=2,         # define cuántos vecinos conecta (adelante/atrás)
         modo="anillo",
         seed=333,
