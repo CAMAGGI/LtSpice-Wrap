@@ -1,0 +1,18 @@
+Simulación timestamp carpeta: 20251029_143518
+Fecha/Hora local: 2025-10-29T14:35:18.593455
+Parámetros de simulación:
+  N: 5
+  connections: [[(0, 0, 0), (0, 1, 0), (0, 0, 0), (0, 0, 0), (0, 1, 0)], [(0, 1, 0), (0, 0, 0), (0, 1, 0), (0, 0, 0), (0, 0, 0)], [(0, 0, 0), (0, 1, 0), (0, 0, 0), (0, 1, 0), (0, 0, 0)], [(0, 0, 0), (0, 0, 0), (0, 1, 0), (0, 0, 0), (0, 1, 0)], [(0, 1, 0), (0, 0, 0), (0, 0, 0), (0, 1, 0), (0, 0, 0)]]
+  t_stop: 0.5
+  t_start_save: 0.05
+  t_max: 1e-05
+  ic_x: [0.0, 0.0, 0.0, 0.0, 0.0]
+  ic_y: [0.00910472719770189, 0.009174373355045265, 0.009814483527340798, 0.009215400469876879, 0.01080239775590339]
+  ic_z: [0.0, 0.0, 0.0, 0.0, 0.0]
+  R4_value: ['35k', '35k', '35k', '35k', '35k']
+  R_coupling_value: 50000k
+  R_coupler: 1k
+  std_dio_lib_path: C:\Users\crist\AppData\Local\LTspice\lib\cmp\standard.dio
+  uoa1_lib_path: ADI.lib
+  spice_files_path: C:\Users\crist\Desktop\Wrapper\LtSpice-Wrap\spice\20251029_143518
+  spice_exe_path: C:\Users\crist\AppData\Local\Programs\ADI\LTspice\LTspice.exe

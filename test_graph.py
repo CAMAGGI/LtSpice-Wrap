@@ -813,14 +813,14 @@ def main():
     # ─────────────────────────────────────────────────────────────────────
     print("\n=== EJEMPLO 3: anillo ===")
     net_ring = OscillatorNetwork(
-        n_oscillators=50,
-        osc_out=2,         # define cuántos vecinos conecta (adelante/atrás)
-        modo="anillo",
+        n_oscillators=5,
+        osc_out=3,         # define cuántos vecinos conecta (adelante/atrás)
+        modo="random",
         seed=333,
         self_loops=False   # sin autoconexión
     )
     # Por ejemplo, canales X (rojo) y Z (azul)
-    net_ring.build(channels=('y'))
+    net_ring.build(channels=("z","y"))
 
     M_ring = net_ring.tuple_adjacency_matrix()
     print_matrix_literal(M_ring)
