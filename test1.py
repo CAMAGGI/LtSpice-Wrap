@@ -212,7 +212,7 @@ def main():
     n_oscillators = 15
     osc_in = 3
     osc_out = 3
-    modo = "anillo"   # 'anillo' o 'random'
+    modo = "random"   # 'anillo' o 'random'
 
     net = OscillatorNetwork(n_oscillators, osc_in, osc_out, modo=modo, seed=123)
     net.build()
