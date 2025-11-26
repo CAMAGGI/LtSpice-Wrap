@@ -569,7 +569,7 @@ class OscillatorNetwork:
 
         # Mapeo de color
         # X = rojo, Y = negro, Z = azul
-        ch_color = {"x": "red", "y": "black", "z": "blue"}
+        ch_color = {"x": "red", "y": "green", "z": "blue"}
         # Curvatura base por canal
         ch_rad = {"x": +arc_rad, "y": 0.0, "z": -arc_rad}
 
@@ -682,10 +682,10 @@ class OscillatorNetwork:
         ax.set_ylim(cy - margin, cy + margin)
 
         # Leyenda
-        ax.set_title("Red de osciladores — X=rojo, Y=negro, Z=azul", color="black")
+        ax.set_title("Red de osciladores — X=rojo, Y=verde, Z=azul", color="black")
         legend_handles = [
             mlines.Line2D([], [], color="red",   lw=lw, label='Canal X'),
-            mlines.Line2D([], [], color="black", lw=lw, label='Canal Y'),
+            mlines.Line2D([], [], color="green", lw=lw, label='Canal Y'),
             mlines.Line2D([], [], color="blue",  lw=lw, label='Canal Z'),
         ]
         ax.legend(handles=legend_handles,
@@ -809,28 +809,27 @@ def main():
 #    )
 #
     # ─────────────────────────────────────────────────────────────────────
-    # 3. anillo
+    # 3. Playground
     # ─────────────────────────────────────────────────────────────────────
-    print("\n=== EJEMPLO 3: anillo ===")
+  
     net_ring = OscillatorNetwork(
-        n_oscillators=5,
-        osc_out=3,         # define cuántos vecinos conecta (adelante/atrás)
-        modo="random",
+          n_oscillators=15,
+        modo="one_for_all",
         seed=333,
         self_loops=False   # sin autoconexión
     )
     # Por ejemplo, canales X (rojo) y Z (azul)
-    net_ring.build(channels=("z","y"))
+    net_ring.build(channels=("y"))
 
     M_ring = net_ring.tuple_adjacency_matrix()
     print_matrix_literal(M_ring)
 
     net_ring.plot(
         figsize=(6, 6),
-        radius=1.2,
-        node_radius=0.11,
+        radius=10.2,
+        node_radius=1.1,
         arc_rad=0.22,
-        lw=1.8
+        lw=0.5
     )
 
     # ─────────────────────────────────────────────────────────────────────

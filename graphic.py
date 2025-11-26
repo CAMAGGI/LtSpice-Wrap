@@ -511,9 +511,8 @@ def plot_xyz_3d_all(
 if __name__ == "__main__":
     # Conexiones (ejemplo)
     net_ring = OscillatorNetwork(
-        n_oscillators=5,
-        osc_out=2,         # define cuántos vecinos conecta (adelante/atrás)
-        modo="anillo",
+        n_oscillators=5,       # define cuántos vecinos conecta (adelante/atrás)
+        modo="one_for_all",
         seed=333,
         self_loops=False   # sin autoconexión
     )
@@ -558,14 +557,14 @@ if __name__ == "__main__":
     sim_params = {
         "N": N,
         "connections": connections,
-        "t_stop": 0.5,
-        "t_start_save": 0.05,
+        "t_stop":0.5,
+        "t_start_save": 0.1,
         "t_max": 1e-5,
         "ic_x": [0.0]*N,
-        "ic_y": gci(N, 0.01, 0.10, 123),
+        "ic_y": gci(N, 0.1, 0.10, 123),
         "ic_z": [0.0]*N,
         "R4_value": ["35k"]*N,
-        "R_coupling_value": "50000k",
+        "R_coupling_value": "30000k",
         "R_coupler": "1k",
         "std_dio_lib_path": std_dio,
         "uoa1_lib_path": uoa_lib,
@@ -647,7 +646,13 @@ if __name__ == "__main__":
         ("osc1_y", "osc2_y"),
         ("osc1_y", "osc3_y"),
         ("osc2_y", "osc3_y"),
-        ("osc1_y", "osc4_y")
+        ("osc1_y", "osc4_y"),
+        ("osc2_y", "osc4_y"),
+        ("osc3_y", "osc4_y"),
+        ("osc1_y", "osc5_y"),
+        ("osc2_y", "osc5_y"),
+        ("osc3_y", "osc5_y"),
+        ("osc4_y", "osc5_y"),
     ]
 
     t0 = time.perf_counter()
